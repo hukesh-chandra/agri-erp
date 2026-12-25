@@ -8,7 +8,7 @@ const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 const SESSION_SECONDS = 12 * 60 * 60;
 let modules;
 const load = async () => modules ||= await Promise.all([
-  import('../server/logic.js'), import('../server/db.js'), import('../server/excel.js'), import('../server/cloud-store.js'),
+  import('./logic.js'), import('./db.js'), import('./excel.js'), import('./cloud-store.js'),
 ]);
 
 function json(res, status, value) {

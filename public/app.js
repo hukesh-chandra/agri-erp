@@ -30,7 +30,12 @@ const qs = o => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== ''
 async function api(p, body) {
   let r; try { r = await fetch('/api/' + p, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); }
   catch { throw new Error('The app is not running. Open "Start Shop ERP" again. Nothing was saved.'); }
-  const j = await r.json(); if (r.status === 401) { location.href = '/'; throw new Error('Sign in again to continue'); } if (r.status === 409) throw Object.assign(new Error('check'), { warnings: j.warnings }); if (!r.ok) throw new Error(j.error); return j;
+  const j = await r.json(); if (r.status === 401) {
+    let check; try { check = await fetch('/api/auth/session', { cache: 'no-store' }); } catch {}
+    if (check?.status === 401) { location.reload(); throw new Error('Sign in again to continue'); }
+    if (check?.status === 404) throw new Error('Vercel is missing the auth API routes. Deploy the latest api/ folder from the ERP project root.');
+    throw new Error(`The ERP API rejected this request (${r.status}). Check that the latest API files are deployed to this Vercel project.`);
+  } if (r.status === 409) throw Object.assign(new Error('check'), { warnings: j.warnings }); if (!r.ok) throw new Error(j.error); return j;
 }
 const guard = fn => async (...a) => { const e = a[0], b = e?.type === 'submit' ? e.submitter : e?.currentTarget?.tagName === 'BUTTON' ? e.currentTarget : null; if (e?.type === 'submit') e.preventDefault(); if (b) b.disabled = true; try { return await fn(...a); } catch (x) { toast(x.message, true); } finally { if (b) b.disabled = false; } };
 const on = (sel, ev, fn, root = $('#main')) => $$(sel, root).forEach(el => el.addEventListener(ev, guard(fn)));

@@ -33,7 +33,7 @@ The one account signs in with the ID from `ERP_ADMIN_USER` and the password from
 
 ## Deploy
 
-Import the repository into Vercel and set the project root to this `agri erp` directory. Vercel serves `public/` and builds the Node API function in `api/`. The project requires Node.js 22 or later for the built-in SQLite engine used as a short-lived transaction workspace; persistent state is stored in Firestore, never on Vercel's temporary disk.
+Import the repository into Vercel and set the project root to this `agri erp` directory. Vercel serves `public/` and routes `/api/*`, `/files/*`, and `/export/*` through the single Node function in `api/index.js`. The project requires Node.js 22 or later for the built-in SQLite engine used as a short-lived transaction workspace; persistent state is stored in Firestore, never on Vercel's temporary disk.
 
 The API serializes requests through a Firestore lock and writes each complete SQL state as a new Firestore snapshot before switching the active snapshot. If Firestore or Storage is unavailable, a write reports an error rather than claiming it was saved. Keep Firestore usage and document counts in mind as the shop grows because this snapshot adapter reads and rewrites the app's full relational state for each write.
 
